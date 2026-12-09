@@ -1,0 +1,17 @@
+# Surcharge production : image pré-construite (GHCR) et seuls l'UI (8501) et l'API (8000) exposés.
+# docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+services:
+  mcp-arxiv:
+    image: ${IMAGE:-ghcr.io/votre-compte/scholarmind}:latest
+    pull_policy: always
+    ports: !reset []
+  mcp-rag:
+    image: ${IMAGE:-ghcr.io/votre-compte/scholarmind}:latest
+    pull_policy: always
+    ports: !reset []
+  api:
+    image: ${IMAGE:-ghcr.io/votre-compte/scholarmind}:latest
+    pull_policy: always
+  ui:
+    image: ${IMAGE:-ghcr.io/votre-compte/scholarmind}:latest
+    pull_policy: always

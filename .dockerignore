@@ -1,0 +1,10 @@
+.env
+.git
+.venv
+venv
+data
+evaluation/results
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.deepeval

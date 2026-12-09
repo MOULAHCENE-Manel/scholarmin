@@ -1,0 +1,35 @@
+# Déploiement manuel sur une VM gratuite (GCP e2-micro, Oracle Always Free, AWS EC2 free tier...).
+# Secrets GitHub requis : VM_HOST, VM_USER, VM_SSH_KEY (clé privée). Voir deploy/gcp/README.md
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copier les fichiers compose sur la VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          source: "docker-compose.yml,deploy/docker-compose.prod.yml"
+          target: "~/scholarmind"
+      - name: Pull + redémarrage
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: IMAGE
+          script: |
+            cd ~/scholarmind
+            export IMAGE=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+            docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml pull
+            docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --remove-orphans
+            docker image prune -f

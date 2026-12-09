@@ -1,0 +1,24 @@
+# --- Agents & orchestration ---
+langchain>=1.5,<2
+langchain-core>=1.9,<2
+langgraph>=1.2,<2
+langchain-mcp-adapters>=0.3,<0.4
+mcp[cli]>=1.30,<2
+# --- LLM gratuits ---
+langchain-groq>=1.2,<2
+langchain-google-genai>=4.6,<5
+langchain-openai>=1.8,<2
+langchain-ollama>=1.2,<2
+# --- Traçage ---
+langsmith>=0.16,<1
+# --- Outils MCP (arXiv + RAG) ---
+httpx>=0.27
+feedparser>=6.0
+pypdf>=5.0
+chromadb>=1.5,<2
+# --- API / UI / config ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+streamlit>=1.40
+pydantic-settings>=2.6
+python-dotenv>=1.0

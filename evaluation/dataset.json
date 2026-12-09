@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q01",
+    "question": "Qu'est-ce que la génération augmentée par récupération (RAG) et quel article l'a introduite ?",
+    "expected_output": "Le RAG combine un modèle génératif seq2seq (mémoire paramétrique) avec un index de documents interrogé par un retriever dense (mémoire non paramétrique, Wikipedia via DPR). Il a été introduit par Lewis et al. (2020), 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks'.",
+    "expected_arxiv_ids": ["2005.11401"]
+  },
+  {
+    "id": "q02",
+    "question": "Comment fonctionne l'approche ReAct pour les agents basés sur des LLM ?",
+    "expected_output": "ReAct (Yao et al., 2022) entrelace des étapes de raisonnement (thoughts) et des actions (appels d'outils comme une recherche Wikipedia), les observations alimentant le raisonnement suivant. Cela réduit les hallucinations et améliore l'interprétabilité par rapport au chain-of-thought seul.",
+    "expected_arxiv_ids": ["2210.03629"]
+  },
+  {
+    "id": "q03",
+    "question": "Qu'est-ce que le chain-of-thought prompting et pourquoi améliore-t-il le raisonnement des LLM ?",
+    "expected_output": "Le chain-of-thought prompting (Wei et al., 2022) consiste à fournir des exemples avec des étapes de raisonnement intermédiaires. Il améliore fortement les performances en arithmétique, raisonnement de bon sens et symbolique, surtout pour les grands modèles (capacité émergente avec l'échelle).",
+    "expected_arxiv_ids": ["2201.11903"]
+  },
+  {
+    "id": "q04",
+    "question": "Explique la méthode LoRA pour le fine-tuning efficace des grands modèles de langage.",
+    "expected_output": "LoRA (Hu et al., 2021) gèle les poids pré-entraînés et injecte des matrices de rang faible entraînables (décomposition A·B) dans les couches du Transformer. Cela réduit drastiquement le nombre de paramètres entraînables et la mémoire GPU, sans latence d'inférence supplémentaire, avec une qualité comparable au fine-tuning complet.",
+    "expected_arxiv_ids": ["2106.09685"]
+  },
+  {
+    "id": "q05",
+    "question": "Quelle est l'architecture Transformer et quelle innovation principale a-t-elle apportée ?",
+    "expected_output": "Le Transformer (Vaswani et al., 2017, 'Attention Is All You Need') est une architecture encodeur-décodeur reposant uniquement sur des mécanismes d'attention (self-attention multi-têtes), sans récurrence ni convolution, ce qui permet une forte parallélisation et de meilleurs résultats en traduction.",
+    "expected_arxiv_ids": ["1706.03762"]
+  },
+  {
+    "id": "q06",
+    "question": "Comment Toolformer apprend-il à un modèle de langage à utiliser des outils externes ?",
+    "expected_output": "Toolformer (Schick et al., 2023) apprend de manière auto-supervisée à insérer des appels d'API (calculatrice, recherche, traduction, calendrier...) : le modèle génère des appels candidats, garde ceux qui réduisent la perte sur les tokens suivants, puis est fine-tuné sur ces données.",
+    "expected_arxiv_ids": ["2302.04761"]
+  },
+  {
+    "id": "q07",
+    "question": "Qu'est-ce que Self-RAG et en quoi diffère-t-il du RAG classique ?",
+    "expected_output": "Self-RAG (Asai et al., 2023) entraîne un LLM à décider quand récupérer des documents et à critiquer ses propres générations via des 'reflection tokens' (pertinence, support, utilité), au lieu de récupérer systématiquement un nombre fixe de passages, ce qui améliore la factualité et la qualité des citations.",
+    "expected_arxiv_ids": ["2310.11511"]
+  },
+  {
+    "id": "q08",
+    "question": "Qu'est-ce que Reflexion pour les agents LLM ?",
+    "expected_output": "Reflexion (Shinn et al., 2023) renforce les agents par du feedback verbal : après un échec, l'agent génère une réflexion textuelle stockée en mémoire épisodique et l'utilise lors des essais suivants, sans mise à jour des poids. Cela améliore la prise de décision, le raisonnement et la génération de code.",
+    "expected_arxiv_ids": ["2303.11366"]
+  },
+  {
+    "id": "q09",
+    "question": "Quels frameworks permettent de construire des systèmes multi-agents à base de LLM, comme AutoGen ou MetaGPT ?",
+    "expected_output": "AutoGen (Wu et al., 2023) permet de composer des agents conversationnels personnalisables (LLM, humains, outils) qui collaborent par échanges de messages. MetaGPT (Hong et al., 2023) encode des procédures opérationnelles standard (SOP) et des rôles (product manager, architecte, ingénieur) pour coordonner des agents, notamment en génie logiciel.",
+    "expected_arxiv_ids": ["2308.08155", "2308.00352"]
+  },
+  {
+    "id": "q10",
+    "question": "Peut-on utiliser un LLM comme juge pour évaluer d'autres LLM ? Quelles sont les limites ?",
+    "expected_output": "Zheng et al. (2023, MT-Bench et Chatbot Arena) montrent que des juges forts comme GPT-4 atteignent plus de 80 % d'accord avec les préférences humaines, comparable à l'accord entre humains. Limites : biais de position, biais de verbosité, auto-complaisance (self-enhancement) et capacités limitées en mathématiques et raisonnement.",
+    "expected_arxiv_ids": ["2306.05685"]
+  },
+  {
+    "id": "q11",
+    "question": "Quel est le problème 'lost in the middle' des modèles de langage à long contexte ?",
+    "expected_output": "Liu et al. (2023) montrent que les performances des LLM sur des tâches à long contexte (QA multi-documents, récupération clé-valeur) suivent une courbe en U : l'information est mieux utilisée lorsqu'elle est au début ou à la fin du contexte, et se dégrade lorsqu'elle se trouve au milieu.",
+    "expected_arxiv_ids": ["2307.03172"]
+  },
+  {
+    "id": "q12",
+    "question": "Comment évaluer automatiquement un pipeline RAG sans annotations humaines ?",
+    "expected_output": "Des frameworks comme RAGAS (Es et al., 2023) proposent des métriques sans référence calculées par des LLM : fidélité (faithfulness) de la réponse au contexte, pertinence de la réponse et pertinence du contexte récupéré, permettant une évaluation rapide des systèmes RAG.",
+    "expected_arxiv_ids": ["2309.15217"]
+  }
+]

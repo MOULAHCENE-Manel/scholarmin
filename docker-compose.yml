@@ -1,0 +1,71 @@
+# Lancement : docker compose up --build
+# UI : http://localhost:8501   API : http://localhost:8000/docs
+x-app: &app
+  build: .
+  image: scholarmind:latest
+  env_file:
+    - path: .env
+      required: false
+  restart: unless-stopped
+
+services:
+  mcp-arxiv:
+    <<: *app
+    command: ["python", "-m", "scholarmind.mcp_servers.arxiv_server"]
+    environment:
+      MCP_PORT: "8001"
+    ports: ["8001:8001"]
+    healthcheck: &tcp-check
+      test: ["CMD", "python", "-c", "import socket,os; socket.create_connection(('localhost', int(os.environ['MCP_PORT'])), 3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mcp-rag:
+    <<: *app
+    command: ["python", "-m", "scholarmind.mcp_servers.rag_server"]
+    environment:
+      MCP_PORT: "8002"
+      CHROMA_DIR: /app/data/chroma
+    ports: ["8002:8002"]
+    volumes:
+      - chroma-data:/app/data
+    healthcheck: *tcp-check
+
+  api:
+    <<: *app
+    command: ["uvicorn", "scholarmind.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MCP_ARXIV_URL: http://mcp-arxiv:8001/mcp
+      MCP_RAG_URL: http://mcp-rag:8002/mcp
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+    ports: ["8000:8000"]
+    depends_on:
+      mcp-arxiv: { condition: service_healthy }
+      mcp-rag: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  ui:
+    <<: *app
+    command: ["streamlit", "run", "src/scholarmind/ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on: [api]
+
+  # Optionnel : LLM 100 % local. docker compose --profile ollama up
+  # puis : docker compose exec ollama ollama pull qwen2.5:7b  (et LLM_PROVIDER=ollama)
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports: ["11434:11434"]
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  chroma-data:
+  ollama-data:
